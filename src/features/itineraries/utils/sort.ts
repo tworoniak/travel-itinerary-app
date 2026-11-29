@@ -7,22 +7,13 @@ function toTime(dateString: string | undefined): number | null {
   return Number.isNaN(time) ? null : time;
 }
 
-function startOfToday(): number {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-}
-
 /**
- * Orders itineraries for display:
- * 1. Upcoming and in-progress trips (end date today or later), soonest start first.
- * 2. Past trips (ended before today), most recent first.
- * 3. Trips with no valid start date last.
- * Ties fall back to end date, then creation time. Returns a new array.
+ * Orders itineraries by trip date, latest start date first, so the trip
+ * farthest in the future is at the top and the oldest trip is at the bottom.
+ * Trips with no valid start date go last. Ties fall back to end date, then
+ * creation time. Returns a new array.
  */
-export function sortItinerariesByDate(
-  itineraries: Itinerary[],
-  today: number = startOfToday(),
-): Itinerary[] {
+export function sortItinerariesByDate(itineraries: Itinerary[]): Itinerary[] {
   return [...itineraries].sort((a, b) => {
     const aStart = toTime(a.startDate);
     const bStart = toTime(b.startDate);
@@ -34,17 +25,12 @@ export function sortItinerariesByDate(
       return aStart === null ? 1 : -1;
     }
 
+    if (aStart !== bStart) return bStart - aStart;
+
     const aEnd = toTime(a.endDate) ?? aStart;
     const bEnd = toTime(b.endDate) ?? bStart;
-    const aPast = aEnd < today;
-    const bPast = bEnd < today;
+    if (aEnd !== bEnd) return bEnd - aEnd;
 
-    if (aPast !== bPast) return aPast ? 1 : -1;
-
-    // Upcoming: ascending. Past: descending.
-    const direction = aPast ? -1 : 1;
-    if (aStart !== bStart) return (aStart - bStart) * direction;
-    if (aEnd !== bEnd) return (aEnd - bEnd) * direction;
     return b.createdAt.localeCompare(a.createdAt);
   });
 }
