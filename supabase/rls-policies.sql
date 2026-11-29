@@ -70,3 +70,35 @@ CREATE POLICY "itineraries_select_by_share_token"
   ON itineraries FOR SELECT
   TO anon
   USING (share_token IS NOT NULL);
+
+-- ============================================================
+-- Storage: itinerary-covers bucket
+-- ============================================================
+
+-- Bucket must be public so getPublicUrl() links resolve (run once):
+-- INSERT INTO storage.buckets (id, name, public)
+--   VALUES ('itinerary-covers', 'itinerary-covers', true)
+--   ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- Files are stored as <user_id>/<uuid>.<ext>; users may only touch their own folder.
+-- SELECT + UPDATE are required because uploads use upsert: true.
+CREATE POLICY "itinerary_covers_select_own"
+  ON storage.objects FOR SELECT
+  TO authenticated
+  USING (bucket_id = 'itinerary-covers' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+CREATE POLICY "itinerary_covers_insert_own"
+  ON storage.objects FOR INSERT
+  TO authenticated
+  WITH CHECK (bucket_id = 'itinerary-covers' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+CREATE POLICY "itinerary_covers_update_own"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (bucket_id = 'itinerary-covers' AND (storage.foldername(name))[1] = auth.uid()::text)
+  WITH CHECK (bucket_id = 'itinerary-covers' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+CREATE POLICY "itinerary_covers_delete_own"
+  ON storage.objects FOR DELETE
+  TO authenticated
+  USING (bucket_id = 'itinerary-covers' AND (storage.foldername(name))[1] = auth.uid()::text);
