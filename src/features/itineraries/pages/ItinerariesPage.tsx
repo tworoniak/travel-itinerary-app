@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useItineraries } from '@/features/itineraries/hooks/useItineraries';
+import { sortItinerariesByDate } from '@/features/itineraries/utils/sort';
 import ItineraryCard from '../components/ItineraryCard';
 import ItineraryCardSkeleton from '../components/ItineraryCardSkeleton';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,10 @@ const PAGE_SIZE = 12;
 export default function ItinerariesPage() {
   const { itineraries, isLoading, error } = useItineraries();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const sortedItineraries = useMemo(
+    () => sortItinerariesByDate(itineraries),
+    [itineraries],
+  );
 
   if (error) {
     return (
@@ -32,8 +37,8 @@ export default function ItinerariesPage() {
     );
   }
 
-  const visibleItineraries = itineraries.slice(0, visibleCount);
-  const hasMore = itineraries.length > visibleCount;
+  const visibleItineraries = sortedItineraries.slice(0, visibleCount);
+  const hasMore = sortedItineraries.length > visibleCount;
 
   return (
     <div className='mx-auto max-w-6xl px-6 py-10'>
