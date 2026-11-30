@@ -2,7 +2,8 @@ export type ItineraryStatus =
   | 'planning'
   | 'confirmed'
   | 'inProgress'
-  | 'completed';
+  | 'completed'
+  | 'canceled';
 
 export type ItineraryItemType =
   | 'attraction'
