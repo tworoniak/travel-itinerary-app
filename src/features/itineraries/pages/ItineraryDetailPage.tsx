@@ -26,7 +26,10 @@ import {
   formatDateInputValue,
 } from '@/features/itineraries/utils/date';
 
-import { statusStyles } from '@/features/itineraries/constants/statusStyles';
+import {
+  getStatusLabel,
+  statusStyles,
+} from '@/features/itineraries/constants/statusStyles';
 import { FALLBACK_COVER_IMAGE } from '@/features/itineraries/constants/defaults';
 
 import type { SuggestedActivity } from '@/features/itineraries/utils/suggestions';
@@ -387,7 +390,7 @@ export default function ItineraryDetailPage() {
                   statusStyles[itinerary.status] ?? statusStyles.planning
                 }`}
               >
-                {itinerary.status.replace('_', ' ')}
+                {getStatusLabel(itinerary.status)}
               </Badge>
 
               <h1 className='text-4xl font-bold tracking-tight'>

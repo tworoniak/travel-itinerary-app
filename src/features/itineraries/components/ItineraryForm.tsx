@@ -14,6 +14,10 @@ import {
   type CreateItineraryValues,
 } from '@/features/itineraries/schemas/create-itinerary-schema';
 import type { Itinerary } from '@/features/itineraries/types/itinerary';
+import {
+  ITINERARY_STATUSES,
+  statusLabels,
+} from '@/features/itineraries/constants/statusStyles';
 import { notify } from '@/lib/notify';
 import { supabase } from '@/lib/supabase';
 
@@ -44,6 +48,7 @@ export default function ItineraryForm({
       destination: initialValues?.destination ?? '',
       startDate: initialValues?.startDate ?? '',
       endDate: initialValues?.endDate ?? '',
+      status: initialValues?.status ?? 'planning',
       travelers: initialValues?.travelers ?? 1,
       budget: initialValues?.budget,
       currency: initialValues?.currency ?? 'USD',
@@ -88,6 +93,7 @@ export default function ItineraryForm({
           destination: values.destination,
           startDate: values.startDate,
           endDate: values.endDate,
+          status: values.status,
           coverImage: values.coverImage || undefined,
           notes: values.notes || undefined,
           travelers: values.travelers,
@@ -112,7 +118,7 @@ export default function ItineraryForm({
         endDate: values.endDate,
         coverImage: values.coverImage || undefined,
         notes: values.notes || undefined,
-        status: 'planning',
+        status: values.status,
         travelers: values.travelers,
         budget: values.budget,
         currency: values.currency || 'USD',
@@ -203,6 +209,26 @@ export default function ItineraryForm({
               {errors.endDate && (
                 <p className='text-sm text-flag-red-600'>
                   {errors.endDate.message}
+                </p>
+              )}
+            </div>
+
+            <div className='space-y-2'>
+              <Label htmlFor='status'>Status</Label>
+              <select
+                id='status'
+                {...register('status')}
+                className='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm'
+              >
+                {ITINERARY_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {statusLabels[status]}
+                  </option>
+                ))}
+              </select>
+              {errors.status && (
+                <p className='text-sm text-flag-red-600'>
+                  {errors.status.message}
                 </p>
               )}
             </div>

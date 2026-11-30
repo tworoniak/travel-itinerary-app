@@ -6,7 +6,10 @@ import { fetchItineraryByShareToken } from '@/features/itineraries/api/itinerary
 import type { Itinerary } from '@/features/itineraries/types/itinerary';
 import { parseLocalDate, formatDateInputValue } from '@/features/itineraries/utils/date';
 import { FALLBACK_COVER_IMAGE } from '@/features/itineraries/constants/defaults';
-import { statusStyles } from '@/features/itineraries/constants/statusStyles';
+import {
+  getStatusLabel,
+  statusStyles,
+} from '@/features/itineraries/constants/statusStyles';
 import { Badge } from '@/components/ui/badge';
 import TimelineItem from '@/features/itineraries/components/TimelineItem';
 
@@ -82,7 +85,7 @@ export default function SharePage() {
             <div className='absolute inset-0 bg-slate-900/45' />
             <div className='relative z-10 flex h-full flex-col justify-end p-6 text-white'>
               <Badge className={`mb-2 inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium ${statusStyles[itinerary.status] ?? statusStyles.planning}`}>
-                {itinerary.status.replace('_', ' ')}
+                {getStatusLabel(itinerary.status)}
               </Badge>
               <h1 className='text-3xl font-bold'>{itinerary.title}</h1>
               <div className='mt-2 flex flex-wrap gap-4 text-sm text-white/90'>

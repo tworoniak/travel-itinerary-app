@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { parseLocalDate } from '@/features/itineraries/utils/date';
+import { ITINERARY_STATUSES } from '@/features/itineraries/constants/statusStyles';
 
 export const createItinerarySchema = z
   .object({
@@ -7,6 +8,7 @@ export const createItinerarySchema = z
     destination: z.string().trim().min(2, 'Destination is required'),
     startDate: z.string().min(1, 'Start date is required'),
     endDate: z.string().min(1, 'End date is required'),
+    status: z.enum(ITINERARY_STATUSES).default('planning'),
     travelers: z.coerce.number().min(1, 'At least 1 traveler is required'),
     budget: z.coerce.number().min(0, 'Budget cannot be negative').optional(),
     currency: z.string().trim().min(1).default('USD'),

@@ -7,7 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import type { Itinerary } from '@/features/itineraries/types/itinerary';
 import { parseLocalDate } from '@/features/itineraries/utils/date';
 
-import { statusStyles } from '@/features/itineraries/constants/statusStyles';
+import {
+  getStatusLabel,
+  statusStyles,
+} from '@/features/itineraries/constants/statusStyles';
 
 interface ItineraryCardProps {
   itinerary: Itinerary;
@@ -61,7 +64,7 @@ export default function ItineraryCard({
               statusStyles[itinerary.status] ?? statusStyles.planning
             }`}
           >
-            {itinerary.status.replace('_', ' ')}
+            {getStatusLabel(itinerary.status)}
           </Badge>
         </div>
 
