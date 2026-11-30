@@ -8,6 +8,7 @@ export const ITINERARY_STATUSES = [
   'confirmed',
   'inProgress',
   'completed',
+  'canceled',
 ] as const satisfies readonly ItineraryStatus[];
 
 export const statusLabels: Record<ItineraryStatus, string> = {
@@ -15,6 +16,7 @@ export const statusLabels: Record<ItineraryStatus, string> = {
   confirmed: 'Confirmed',
   inProgress: 'In progress',
   completed: 'Completed',
+  canceled: 'Canceled',
 };
 
 export const statusStyles: Record<Itinerary['status'], string> = {
@@ -24,6 +26,7 @@ export const statusStyles: Record<Itinerary['status'], string> = {
   inProgress:
     'bg-deep-space-blue-50 text-deep-space-blue-700 border-deep-space-blue-200',
   completed: 'bg-slate-50 text-slate-500 border-slate-200',
+  canceled: 'bg-flag-red-50 text-flag-red-700 border-flag-red-200',
 };
 
 export function getStatusLabel(status: string): string {
