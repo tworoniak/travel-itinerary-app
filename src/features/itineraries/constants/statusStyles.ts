@@ -1,4 +1,21 @@
-import type { Itinerary } from '@/features/itineraries/types/itinerary';
+import type {
+  Itinerary,
+  ItineraryStatus,
+} from '@/features/itineraries/types/itinerary';
+
+export const ITINERARY_STATUSES = [
+  'planning',
+  'confirmed',
+  'inProgress',
+  'completed',
+] as const satisfies readonly ItineraryStatus[];
+
+export const statusLabels: Record<ItineraryStatus, string> = {
+  planning: 'Planning',
+  confirmed: 'Confirmed',
+  inProgress: 'In progress',
+  completed: 'Completed',
+};
 
 export const statusStyles: Record<Itinerary['status'], string> = {
   planning:
@@ -8,3 +25,7 @@ export const statusStyles: Record<Itinerary['status'], string> = {
     'bg-deep-space-blue-50 text-deep-space-blue-700 border-deep-space-blue-200',
   completed: 'bg-slate-50 text-slate-500 border-slate-200',
 };
+
+export function getStatusLabel(status: string): string {
+  return statusLabels[status as ItineraryStatus] ?? status;
+}
