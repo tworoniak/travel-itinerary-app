@@ -30,10 +30,18 @@ Deno.serve(async (req) => {
         'Content-Type': 'application/json',
         'x-api-key': apiKey,
         'anthropic-version': '2023-06-01',
+        // Lets the API re-run a policy-declined request on a fallback model.
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
+        model: 'claude-opus-5-5',
+        // Thinking is always on for this model and counts toward max_tokens,
+        // so leave room beyond the ~1K-token JSON reply.
+        max_tokens: 4000,
+        // A short list of suggestions doesn't need deep reasoning; low effort
+        // keeps latency and cost down.
+        output_config: { effort: 'low' },
+        fallbacks: 'default',
         messages: [
           {
             role: 'user',
@@ -67,6 +75,18 @@ Keep descriptions under 100 characters. Cost should be per person in USD, or 0 i
     }
 
     const data = await response.json();
+
+    if (data.stop_reason === 'refusal' || data.stop_reason === 'max_tokens') {
+      return new Response(
+        JSON.stringify({
+          error: 'Failed to generate suggestions',
+          detail: `Model stopped early: ${data.stop_reason}`,
+        }),
+        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // The response may start with thinking blocks; keep only the text.
     const text = data.content
       .map((block: { type: string; text?: string }) =>
         block.type === 'text' ? (block.text ?? '') : ''
