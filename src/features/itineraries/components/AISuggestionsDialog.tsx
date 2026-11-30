@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useEffectEvent } from 'react';
 import {
   Sparkles,
   MapPin,
@@ -56,10 +56,16 @@ export default function AISuggestionsDialog({
         (1000 * 60 * 60 * 24),
     ) + 1;
 
-  const existingTitles = itinerary.items.map((item) => item.title);
+  // Read the latest item titles when the fetch runs, without making them a
+  // dependency: adding a suggestion shouldn't refetch and clear the list.
+  const getExistingTitles = useEffectEvent(() =>
+    itinerary.items.map((item) => item.title),
+  );
 
   useEffect(() => {
     if (!open) return;
+
+    let cancelled = false;
 
     const fetch = async () => {
       setIsLoading(true);
@@ -69,17 +75,23 @@ export default function AISuggestionsDialog({
       try {
         const results = await generateSuggestions(
           itinerary.destination,
-          existingTitles,
+          getExistingTitles(),
         );
-        setSuggestions(results);
+        if (!cancelled) setSuggestions(results);
       } catch {
-        setError('Failed to load suggestions. Please try again.');
+        if (!cancelled) {
+          setError('Failed to load suggestions. Please try again.');
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     void fetch();
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, itinerary.destination]);
 
   return (
